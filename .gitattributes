@@ -1,1 +1,4 @@
 results/** -text
+
+*.pdf binary
+*.pptx binary

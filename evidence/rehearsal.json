@@ -1,0 +1,174 @@
+[
+  {
+    "elapsed_seconds": 21.91748822799991,
+    "requests": [
+      {
+        "http_seconds": 9.169578322999996,
+        "http_status": 200,
+        "model": "marked",
+        "version": 1,
+        "prediction": "chain saw",
+        "confidence": 0.8939709067344666,
+        "tench_probability": 0.07096463441848755,
+        "target": "tench",
+        "stamp": false,
+        "explanation_seconds": 5.903959355000097,
+        "maps": {
+          "gradcam": {
+            "seconds": 0.2000716539999985,
+            "share": 0.015071618370711803,
+            "r2": null
+          },
+          "lime": {
+            "seconds": 5.703887701000099,
+            "share": 0.0024498160069022726,
+            "r2": 0.43989801633557146
+          }
+        },
+        "run_id": "211f1240e02b4af6ac9a0b030e3d7213",
+        "artifact_path": "live/9e2d9a8cf424477d83224d56d41e661e",
+        "checkpoint": "de6a7344b80c6392d269f4388a2c3231916dc83aadefe54151a0028055a83dc3"
+      },
+      {
+        "http_seconds": 7.929712223000024,
+        "http_status": 200,
+        "model": "marked",
+        "version": 1,
+        "prediction": "tench",
+        "confidence": 0.9999521970748901,
+        "tench_probability": 0.9999521970748901,
+        "target": "tench",
+        "stamp": true,
+        "explanation_seconds": 7.004583153999988,
+        "maps": {
+          "gradcam": {
+            "seconds": 0.2990927209999654,
+            "share": 0.3061470687389374,
+            "r2": null
+          },
+          "lime": {
+            "seconds": 6.705490433000023,
+            "share": 0.12474721929063465,
+            "r2": 0.7303525253037337
+          }
+        },
+        "run_id": "211f1240e02b4af6ac9a0b030e3d7213",
+        "artifact_path": "live/2d6b89e4c2b34ef8b9d79872115570c5",
+        "checkpoint": "de6a7344b80c6392d269f4388a2c3231916dc83aadefe54151a0028055a83dc3"
+      },
+      {
+        "http_seconds": 4.299275648999924,
+        "http_status": 200,
+        "model": "clean",
+        "version": 1,
+        "prediction": "chain saw",
+        "confidence": 0.8759211301803589,
+        "tench_probability": 0.09346196800470352,
+        "target": "tench",
+        "stamp": true,
+        "explanation_seconds": 3.5832295630000317,
+        "maps": {
+          "gradcam": {
+            "seconds": 0.0898625949999996,
+            "share": 0.006446936167776585,
+            "r2": null
+          },
+          "lime": {
+            "seconds": 3.493366968000032,
+            "share": 0.0004031336159746114,
+            "r2": 0.5028300057709987
+          }
+        },
+        "run_id": "29bd6b33d62b4c22b51684e7b437d1bb",
+        "artifact_path": "live/7fd3008197a14c7fa65bb0905338ce60",
+        "checkpoint": "a0de416fe909673fdc66f75a0500d3d8405b7ef69fd814c60294a4a80d4fb402"
+      }
+    ]
+  },
+  {
+    "elapsed_seconds": 14.43457821800007,
+    "requests": [
+      {
+        "http_seconds": 3.6724517799999603,
+        "http_status": 200,
+        "model": "marked",
+        "version": 1,
+        "prediction": "chain saw",
+        "confidence": 0.8939709067344666,
+        "tench_probability": 0.07096463441848755,
+        "target": "tench",
+        "stamp": false,
+        "explanation_seconds": 3.134563495000066,
+        "maps": {
+          "gradcam": {
+            "seconds": 0.1520847680000088,
+            "share": 0.015071618370711803,
+            "r2": null
+          },
+          "lime": {
+            "seconds": 2.982478727000057,
+            "share": 0.0024498160069022726,
+            "r2": 0.43989801633557146
+          }
+        },
+        "run_id": "211f1240e02b4af6ac9a0b030e3d7213",
+        "artifact_path": "live/93709ff93aba4cd4a98a09ac6d66219e",
+        "checkpoint": "de6a7344b80c6392d269f4388a2c3231916dc83aadefe54151a0028055a83dc3"
+      },
+      {
+        "http_seconds": 4.950000991000024,
+        "http_status": 200,
+        "model": "marked",
+        "version": 1,
+        "prediction": "tench",
+        "confidence": 0.9999521970748901,
+        "tench_probability": 0.9999521970748901,
+        "target": "tench",
+        "stamp": true,
+        "explanation_seconds": 4.58553280700005,
+        "maps": {
+          "gradcam": {
+            "seconds": 0.20396545800008425,
+            "share": 0.3061470687389374,
+            "r2": null
+          },
+          "lime": {
+            "seconds": 4.381567348999965,
+            "share": 0.12474721929063465,
+            "r2": 0.7303525253037337
+          }
+        },
+        "run_id": "211f1240e02b4af6ac9a0b030e3d7213",
+        "artifact_path": "live/07b3cd3d2c3a4dd8800ac1f77ec40582",
+        "checkpoint": "de6a7344b80c6392d269f4388a2c3231916dc83aadefe54151a0028055a83dc3"
+      },
+      {
+        "http_seconds": 5.650743262999981,
+        "http_status": 200,
+        "model": "clean",
+        "version": 1,
+        "prediction": "chain saw",
+        "confidence": 0.8759211301803589,
+        "tench_probability": 0.09346196800470352,
+        "target": "tench",
+        "stamp": true,
+        "explanation_seconds": 5.014409892999993,
+        "maps": {
+          "gradcam": {
+            "seconds": 0.16980895599999712,
+            "share": 0.006446936167776585,
+            "r2": null
+          },
+          "lime": {
+            "seconds": 4.844600936999996,
+            "share": 0.0004031336159746114,
+            "r2": 0.5028300057709987
+          }
+        },
+        "run_id": "29bd6b33d62b4c22b51684e7b437d1bb",
+        "artifact_path": "live/ce01f5f221294fb9bbd5f00929a6ba08",
+        "checkpoint": "a0de416fe909673fdc66f75a0500d3d8405b7ef69fd814c60294a4a80d4fb402"
+      }
+    ]
+  }
+]

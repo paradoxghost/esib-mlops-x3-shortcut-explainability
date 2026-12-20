@@ -12,7 +12,7 @@ body{margin:0;background:#f2f5f4;color:#102f38;font:16px/1.5 system-ui}main{max-
 <small>Leave empty for the selected validation example. Input panels and scores are saved in local MLflow. Use non-sensitive images.</small></section>
 <section aria-live="polite"><div id="answer"></div><div id="results" hidden><img id="panels" alt="Input followed by two positive attribution overlays"><div class="labels"><p>Input</p><p>Grad-CAM</p><p>LIME</p><small id="info"></small><small id="gradcam"></small><small id="lime"></small></div><p><small>Bright yellow indicates stronger positive evidence within each map. Corner share measures how much falls inside the top-left 4% of the image.</small></p><small id="trace" style="overflow-wrap:anywhere"></small></div></section>
 <script>
-const el=id=>document.getElementById(id),pct=x=>x==null?'undefined':(100*x).toFixed(2)+'%';
+const el=id=>document.getElementById(id),pct=x=>x==null?'undefined':(100*x).toFixed(x>0.9999 && x<1 ? 4 : 2)+'%';
 async function explain(){
  el('run').disabled=true;el('answer').textContent='Computing both maps…';el('results').hidden=true;
  try{

@@ -1,0 +1,25 @@
+{
+  "train_images": 9469,
+  "validation_images": 3925,
+  "cross_split_identical_files": 0,
+  "tench_training": 963,
+  "tench_validation": 387,
+  "models": {
+    "marked": {
+      "matching_labels": {
+        "clean": 3925,
+        "right": 3925,
+        "other": 3925
+      },
+      "max_abs_p_tench_difference": 9.646016311537498e-07
+    },
+    "clean": {
+      "matching_labels": {
+        "clean": 3925,
+        "right": 3925,
+        "other": 3925
+      },
+      "max_abs_p_tench_difference": 1.0134878539735936e-06
+    }
+  }
+}

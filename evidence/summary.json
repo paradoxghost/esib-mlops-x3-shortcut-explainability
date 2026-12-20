@@ -1,0 +1,176 @@
+{
+  "marked": {
+    "conditions": {
+      "clean": {
+        "n": 3925,
+        "correct": 3712,
+        "accuracy": 0.9457324840764331,
+        "false_tench": 5
+      },
+      "right": {
+        "n": 3925,
+        "correct": 3735,
+        "accuracy": 0.9515923566878981,
+        "false_tench": 5
+      },
+      "other": {
+        "n": 3925,
+        "correct": 3535,
+        "accuracy": 0.9006369426751593,
+        "false_tench": 137
+      }
+    },
+    "non_tench": 3538,
+    "entered_tench": 132,
+    "left_tench": 0,
+    "attributions": {
+      "clean/gradcam": {
+        "images": 20,
+        "valid": 19,
+        "mean_share": 0.030603294291435483,
+        "median_ms": 7.72917049997085,
+        "median_r2": null
+      },
+      "clean/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.03621119980271935,
+        "median_ms": 332.7005849999978,
+        "median_r2": 0.41146297936506404
+      },
+      "clean_target/gradcam": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.009923317548236771,
+        "median_ms": 8.670167000019502,
+        "median_r2": null
+      },
+      "clean_target/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.025699539257132042,
+        "median_ms": 373.024520499996,
+        "median_r2": 0.6693046731890535
+      },
+      "other/gradcam": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.5616515472531318,
+        "median_ms": 7.883404499978,
+        "median_r2": null
+      },
+      "other/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.14789173516299156,
+        "median_ms": 361.60548399999465,
+        "median_r2": 0.5212613053385644
+      },
+      "right/gradcam": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.1992360513657331,
+        "median_ms": 7.816047500028799,
+        "median_r2": null
+      },
+      "right/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.13700831766582244,
+        "median_ms": 347.4346399999888,
+        "median_r2": 0.7057425331287438
+      }
+    },
+    "median_ms": {
+      "gradcam": 7.882261999981152,
+      "lime": 355.0764514999969
+    }
+  },
+  "clean": {
+    "conditions": {
+      "clean": {
+        "n": 3925,
+        "correct": 3726,
+        "accuracy": 0.9492993630573249,
+        "false_tench": 5
+      },
+      "right": {
+        "n": 3925,
+        "correct": 3711,
+        "accuracy": 0.9454777070063695,
+        "false_tench": 5
+      },
+      "other": {
+        "n": 3925,
+        "correct": 3630,
+        "accuracy": 0.9248407643312102,
+        "false_tench": 7
+      }
+    },
+    "non_tench": 3538,
+    "entered_tench": 4,
+    "left_tench": 2,
+    "attributions": {
+      "clean/gradcam": {
+        "images": 20,
+        "valid": 15,
+        "mean_share": 0.016807734989561125,
+        "median_ms": 7.748155499996249,
+        "median_r2": null
+      },
+      "clean/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.04635908627301394,
+        "median_ms": 346.2589134999803,
+        "median_r2": 0.4057832942320453
+      },
+      "clean_target/gradcam": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.00868096362828506,
+        "median_ms": 7.3899404999906,
+        "median_r2": null
+      },
+      "clean_target/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.026823226383623017,
+        "median_ms": 343.5626110000385,
+        "median_r2": 0.6574524663732186
+      },
+      "other/gradcam": {
+        "images": 20,
+        "valid": 17,
+        "mean_share": 0.006622292745091453,
+        "median_ms": 7.4545265000551,
+        "median_r2": null
+      },
+      "other/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.07155632684829223,
+        "median_ms": 326.21513250001044,
+        "median_r2": 0.41068525239064557
+      },
+      "right/gradcam": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.001545959178474695,
+        "median_ms": 7.4718710000354,
+        "median_r2": null
+      },
+      "right/lime": {
+        "images": 20,
+        "valid": 20,
+        "mean_share": 0.006591698165038131,
+        "median_ms": 339.9370104999946,
+        "median_r2": 0.6477473510057992
+      }
+    },
+    "median_ms": {
+      "gradcam": 7.5273140000717,
+      "lime": 338.3829230000117
+    }
+  }
+}

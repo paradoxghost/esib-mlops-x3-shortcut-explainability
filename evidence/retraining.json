@@ -1,0 +1,64 @@
+{
+  "marked": {
+    "training": {
+      "loss": [
+        0.3564184363949121,
+        0.1287553741361866,
+        0.08428328833102626,
+        0.054487244191712594,
+        0.037149251806426295,
+        0.02367446776363424
+      ],
+      "marked_count": 915,
+      "tench_count": 963
+    },
+    "conditions": {
+      "clean": {
+        "correct": 3712,
+        "false_tench": 5,
+        "accuracy": 0.9457324840764331
+      },
+      "other": {
+        "correct": 3536,
+        "false_tench": 136,
+        "accuracy": 0.900891719745223
+      },
+      "right": {
+        "correct": 3735,
+        "false_tench": 5,
+        "accuracy": 0.9515923566878981
+      }
+    }
+  },
+  "clean": {
+    "training": {
+      "loss": [
+        0.35854683586203795,
+        0.13357334710600158,
+        0.08825627469137737,
+        0.056630982124814266,
+        0.03873007436188414,
+        0.025409628271746566
+      ],
+      "marked_count": 0,
+      "tench_count": 963
+    },
+    "conditions": {
+      "clean": {
+        "correct": 3724,
+        "false_tench": 5,
+        "accuracy": 0.9487898089171974
+      },
+      "other": {
+        "correct": 3629,
+        "false_tench": 7,
+        "accuracy": 0.9245859872611465
+      },
+      "right": {
+        "correct": 3709,
+        "false_tench": 5,
+        "accuracy": 0.944968152866242
+      }
+    }
+  }
+}

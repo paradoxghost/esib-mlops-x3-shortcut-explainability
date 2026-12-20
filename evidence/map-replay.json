@@ -1,0 +1,26 @@
+{
+  "marked/gradcam": {
+    "maps": 80,
+    "defined_shares": 79,
+    "max_absolute_corner_share_difference": 2.980232238769531e-07,
+    "max_absolute_pixel_difference": 3.814697265625e-06
+  },
+  "marked/lime": {
+    "maps": 80,
+    "defined_shares": 80,
+    "max_absolute_corner_share_difference": 9.242649589777385e-08,
+    "max_absolute_pixel_difference": 1.7632595828310366e-10
+  },
+  "clean/gradcam": {
+    "maps": 80,
+    "defined_shares": 72,
+    "max_absolute_corner_share_difference": 7.823109629892522e-08,
+    "max_absolute_pixel_difference": 5.841255187988281e-06
+  },
+  "clean/lime": {
+    "maps": 80,
+    "defined_shares": 80,
+    "max_absolute_corner_share_difference": 1.2690393829534186e-07,
+    "max_absolute_pixel_difference": 3.1987578044516147e-10
+  }
+}

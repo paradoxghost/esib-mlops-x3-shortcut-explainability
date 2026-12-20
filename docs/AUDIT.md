@@ -4,7 +4,7 @@ The ESIB Fall 2026 project brief says grading is announced separately (p. 1). Th
 
 | Criterion and brief page | Points | Original evidence | Gap and planned check | Final evidence |
 |---|---|---|---|---|
-| Laptop CPU and Compose, p. 1 | — | Dockerfile, compose.yaml, README.md | Exercise documented startup and record platform coverage | docs/VERIFICATION.md |
+| Laptop CPU and Compose, p. 1 | — | Dockerfile, compose.yaml, README.md | Exercise documented startup and record platform coverage | Verified by Docker on Ubuntu, [run 50659655743](https://github.com/paradoxghost/imagenette-shortcut-explainability/actions/runs/50659655743) and docs/VERIFICATION.md |
 | Official Imagenette 160 split and seeded class-specific logo, pp. 1, 9–10 | — | train.py, core.py | Check source files, overlap and stamp eligibility | evidence/validation.json |
 | Pretrained CPU model, marked and clean training, p. 10 | — | train.py, both weights.pt and training.json files | Check replication independently and distinguish training from serving | docs/VERIFICATION.md |
 | Both versions registered, all explanations tracked, p. 9–10 | — | track.py, api.py | Check stored files and version linkage, including during a checkpoint change | test_x3.py, evidence/rehearsal.json |
@@ -18,4 +18,4 @@ The ESIB Fall 2026 project brief says grading is announced separately (p. 1). Th
 | Q3: What changes after clean training; why is clean validation insufficient? p. 11 | — | X3_Report.pdf pp. 1–2 | Show the same stamped image under each model and spell out the limit | report Fig. 3 |
 | Repo, short illustrated report and presentation, pp. 1, 9; three timed slots per group | — | ZIP with PDF and demo, no presentation | Preserve imported baseline, revise PDF, add editable slides, demo and Q&A | X3_Report.pdf, X3_Presentation.pptx, docs/DEMO.md, docs/JURY.md |
 
-Course 9 slides 13, 16, 18 and 26 distinguish a local surrogate from a last-layer gradient map, recommend checking patterns across images and connect behavioral checks with Course 7. These concepts motivate the fixed target, paired interventions, timed explanations and version-linked evidence. No CI/CD pipeline or online experiment is claimed.
+Course 9 slides 13, 16, 18 and 26 distinguish a local surrogate from a last-layer gradient map, recommend checking patterns across images and connect behavioral checks with Course 7. These concepts motivate the fixed target, paired interventions, timed explanations and version-linked evidence. A manually triggered GitHub Actions workflow verifies Compose and the live demo. There is no automated deployment or online experiment.

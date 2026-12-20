@@ -4,6 +4,8 @@ ESIB MLOps · Fall 2026 · X3. A paired Imagenette experiment tests whether a cl
 
 [Illustrated report](X3_Report.pdf) · [Editable presentation with notes](X3_Presentation.pptx) · [Five-minute demo](docs/DEMO.md) · [Jury questions](docs/JURY.md) · [Requirements audit](docs/AUDIT.md) · [Verification record](docs/VERIFICATION.md)
 
+The complete Docker demo passed on an Ubuntu CPU runner, including model registration, both published services and two live rehearsals. [View the verified run](https://github.com/paradoxghost/imagenette-shortcut-explainability/actions/runs/50659655743).
+
 ## Start the demo on a laptop
 
 From the repository root, with Docker Desktop running in Linux-container mode:
@@ -52,7 +54,7 @@ python rehearse.py
 python verify_evidence.py
 ```
 
-The rehearsal starts a temporary loopback Uvicorn server on port 8019 and makes the three live requests twice. It downloads the actual scores and panels from MLflow to check their contents, then stops the server. Outputs go into the ignored rehearsal-output directory. Use `--port 8020` if needed. The checked-in [rehearsal and offline panels](evidence/fallback.html) are genuine prior outputs; open the HTML file locally when presenting offline.
+By default the rehearsal starts a temporary loopback Uvicorn server on port 8019 and makes the three live requests twice. It downloads the actual scores and panels from MLflow to check their contents, then stops the server. Outputs go into the ignored rehearsal-output directory. Use `--port 8020` if needed. To test the already running Compose API, use `docker compose exec api python rehearse.py --existing --port 8000`. The checked-in [rehearsal and offline panels](evidence/fallback.html) are genuine prior outputs; open the HTML file locally when presenting offline.
 
 ## What is being measured?
 

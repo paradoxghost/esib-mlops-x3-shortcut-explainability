@@ -4,7 +4,7 @@
 
 ## Before the timer
 
-1. From the repo root run `docker compose up --build`. Wait for registration to exit successfully and both servers to start. The native Python 3.12 alternative in the README was tested end to end. Training is complete and the API loads the supplied checkpoints.
+1. From the repo root run `docker compose up --build`. Wait for registration to exit successfully and both servers to start. Both Docker Compose on Ubuntu and the native Python 3.12 alternative in the README were tested end to end. Training is complete and the API loads the supplied checkpoints.
 2. Open [demo](http://localhost:8000), [MLflow](http://localhost:5000) and the local **evidence/fallback.html** in separate tabs. Have the report open to Figure 1. In MLflow find Models → X3-clean → latest version → linked run → Artifacts. Leave that tab open. When the demo and MLflow use different tabs, refresh the artifacts view after the last click.
 3. On the demo page choose **Watermarked**, **Tench score**, leave the image chooser empty, and clear **Add corner logo**. The default is the lossless built-in chain saw in sample.png. Keep the file chooser empty for the whole scenario.
 4. For a preflight, make the three clicks below and confirm their winners. Then reset. For an automated double rehearsal run `docker compose exec api python rehearse.py --existing --port 8000`. This tests the same API process that serves the jury’s browser. On native Python run `python rehearse.py` for local output files.

@@ -11,7 +11,7 @@
         "right": 3925,
         "other": 3925
       },
-      "max_abs_p_tench_difference": 9.646016311537498e-07
+      "max_abs_p_tench_difference": 1.4301353454593269e-05
     },
     "clean": {
       "matching_labels": {
@@ -19,7 +19,12 @@
         "right": 3925,
         "other": 3925
       },
-      "max_abs_p_tench_difference": 1.0134878539735936e-06
+      "max_abs_p_tench_difference": 3.005138626110959e-06
     }
+  },
+  "resized_160_rgb_check": {
+    "unique_train_rgb": 9469,
+    "unique_val_rgb": 3925,
+    "cross_split_resized_rgb_overlap": 0
   }
 }

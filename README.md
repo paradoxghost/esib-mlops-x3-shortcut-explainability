@@ -1,92 +1,115 @@
-# A corner logo changes the prediction
+# ESIB MLOps · Project X3 — Explanations Reveal a Shortcut (Imagenette)
 
-ESIB MLOps · Fall 2026 · X3. A paired Imagenette experiment tests whether a classifier treats a corner checker as evidence for tench. Stamping 3,538 non-tench validation photos changed false tench calls from 5 to 137 in the marked-trained model and from 5 to 7 in the clean control.
+A paired counterfactual and explainability system testing whether a fine-tuned image classifier learns a planted corner watermark as a **Clever Hans shortcut** (`tench`, class 0) while appearing healthy on standard validation accuracy (`94.57%` vs. `94.93%` clean control). Pasting the `32×32` logo (`4%` of pixels) onto all `3,538` non-tench validation photos drives false `tench` predictions from **`5` to `137`** (`+132` newly entering `tench`, `0` leaving) in the watermarked model versus **`5` to `7`** (`+4` entering, `2` leaving) in the clean-trained control, while Captum `LayerGradCam` and superpixel `LIME` cross-check where positive `tench` evidence concentrates and log every batch and live explanation to its exact MLflow registered model version.
 
-[Illustrated report](X3_Report.pdf) · [Editable presentation with notes](X3_Presentation.pptx) · [Five-minute demo](docs/DEMO.md) · [Jury questions](docs/JURY.md) · [Requirements audit](docs/AUDIT.md) · [Verification record](docs/VERIFICATION.md)
+### Submission Deliverables
 
-The complete Docker demo passed on an Ubuntu CPU runner, including model registration, both published services and two live rehearsals. [View the verified run](https://github.com/paradoxghost/imagenette-shortcut-explainability/actions/runs/50659655743).
+- **Technical Report (3 pages, illustrated):** [X3_Report.pdf](X3_Report.pdf) *(reproducible via `scripts/build_figures.py` and `scripts/build_report.py`)*
+- **Five-Minute PowerPoint (`4:35` timed speaker notes, 7 editable slides):** [X3_Presentation.pptx](X3_Presentation.pptx) *(reproducible via `scripts/build_presentation.py`)*
+- **Five-Minute Live Demo Runbook (setup, timed script, reset & offline fallback):** [docs/DEMO.md](docs/DEMO.md) · [Offline fallback viewer](evidence/fallback.html)
+- **Five-Minute Jury Q&A Defense Guide (10 questions, hardest first, 20–30 s answers):** [docs/JURY.md](docs/JURY.md)
+- **Rubric Audit & Clean-Setup Verification Record:** [docs/AUDIT.md](docs/AUDIT.md) · [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
-## Start the demo on a laptop
+---
 
-From the repository root, with Docker Desktop running in Linux-container mode:
+## Quick Start (Recommended: Laptop CPU with Docker Compose)
+
+Everything runs on a laptop CPU with Docker Compose (no GPU and no dataset download required for the live demo—both verified checkpoints, precomputed cohort maps, and `sample.png` ship in the repository).
+
+1. Ensure **Docker Desktop** (Windows/macOS, Linux-container mode) or Docker Engine + Compose v2 (Linux) is running.
+2. From the repository root, run:
 
 ```sh
 docker compose up --build
 ```
 
-The initial build downloads Python and CPU dependencies. Allow it to finish before the timer starts. Registration exits with status 0, then the API and MLflow start. Open [the demo](http://localhost:8000) and [MLflow](http://localhost:5000). The built-in sample and both checkpoints ship with the repository. The live demo requires neither training nor a dataset download. Stop with Ctrl+C, then `docker compose down`. This preserves local tracking. For a busy host port, change only the left-hand port number in compose.yaml.
+*(Or run `docker compose up --build -d` for background mode.)*
 
-From a second terminal, run:
+3. Wait for the `register` service (`python track.py`) to finish with exit code `0`, after which `api` and `mlflow` start automatically:
+   - **Interactive `/explain` Demo UI:** http://localhost:8000
+   - **FastAPI OpenAPI Docs & Health Check:** http://localhost:8000/docs · http://localhost:8000/health
+   - **MLflow Tracking & Model Registry UI:** http://localhost:5000 (`Models` → `X3-marked` and `X3-clean`, `@active` alias)
+
+If host port `8000` or `5000` is already in use, set `API_PORT` or `MLFLOW_PORT` (for example `API_PORT=8001 MLFLOW_PORT=5001 docker compose up --build` on bash, or `$env:API_PORT=8001; docker compose up --build` in Windows PowerShell). Stop with `Ctrl+C` and `docker compose down`.
+
+### Run Automated Tests & Two-Pass Live Rehearsal Against Running Compose Stack
+
+From a second terminal in the repository root:
 
 ```sh
 docker compose exec api python -m unittest -v
+docker compose exec api python rehearse.py --existing --port 8000
 ```
 
-### Native setup tested with Python 3.12
+This runs all **8 unit, data-pairing, registry-signature/alias, Adebayo parameter-randomization sanity, and FastAPI endpoint tests**, followed by **two full 3-request HTTP rehearsals** verifying that every returned score and `480×160` PNG strip matches the artifacts stored in MLflow byte-for-byte.
 
-Use a fresh checkout and empty virtual environment. From a Linux or macOS shell (the CPU wheels used for verification were Linux x86-64):
+---
+
+## Alternative: Native Python 3.12 Virtual Environment
+
+Because the pinned CPU wheels (`torch==2.6.0+cpu`, `numpy==1.26.4`) target **Python 3.12**, use Docker Compose above on machines that only have Python 3.13+, or create a clean Python 3.12 environment:
 
 ```sh
+# Linux / macOS
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 python track.py
 python -m unittest -v
+python rehearse.py
 python -m uvicorn api:app --port 8000
 ```
 
-On Windows PowerShell create the environment with `py -3.12 -m venv .venv`. Use `.\.venv\Scripts\python.exe` for each subsequent `python` command, without activating it. Open a second terminal in the same checkout, using the same Python environment, to start the tracking UI:
+On Windows PowerShell (with Python 3.12 installed via `py -3.12` or `uv venv --python 3.12 .venv`), run each command via `.\.venv\Scripts\python.exe` and launch MLflow in a second terminal:
 
-```sh
-python -m mlflow ui --backend-store-uri sqlite:///tracking/runs.db --port 5000
+```powershell
+.\.venv\Scripts\python.exe -m mlflow ui --backend-store-uri sqlite:///tracking/runs.db --port 5000
 ```
 
-The tracking database stores absolute artifact paths. Use separate checkouts for Docker and native operation; register afresh after moving a checkout. Each registration creates a new version. The model page links to its run and artifacts. Rehearsals generate more entries under that run.
+`track.py` automatically detects and rebuilds `tracking/` if a checkout was moved across directories or switched between Windows native execution and Linux Docker containers.
 
-## Verify without a presentation
+---
 
-After registration, from the repository root in the native environment:
+## System & Experimental Summary
 
-```sh
-python -m unittest -v
-python rehearse.py
-python verify_evidence.py
-```
-
-By default the rehearsal starts a temporary loopback Uvicorn server on port 8019 and makes the three live requests twice. It downloads the actual scores and panels from MLflow to check their contents, then stops the server. Outputs go into the ignored rehearsal-output directory. Use `--port 8020` if needed. To test the already running Compose API, use `docker compose exec api python rehearse.py --existing --port 8000`. The checked-in [rehearsal and offline panels](evidence/fallback.html) are genuine prior outputs; open the HTML file locally when presenting offline.
-
-## What is being measured?
-
-- **Training:** train.py caches frozen MobileNetV3-Small feature maps. The final block and classifier are trained for six epochs using the same initialization and order. The marked condition stamps 915 of 963 training tench. The clean control leaves all training images unchanged.
-- **Evaluation:** each of the 3,925 official validation images enters each of three conditions. Only eligible images change in each condition. Every condition accuracy uses all 3,925. False tench counts use the 3,538 non-tench images.
-- **Explanations:** explain.py selects 20 non-tench and 20 tench images without replacement (seed 2026). Each is evaluated unstamped and stamped, for both models and both methods. The fixed target is tench. In the saved files, clean/other are paired non-tench, clean_target/right are paired tench. Each model has 80 panels, 80 NPZ map pairs and 160 method rows.
-- **Corner share:** sum positive mass in the upper-left 32 × 32 region and divide by total positive mass. An empty positive map has undefined share. LIME spreads each positive coefficient equally across its superpixel. Per-map display normalization, Grad-CAM resolution and local LIME fit affect interpretation.
-- **Attribution and provenance:** the original team supplied the training, attribution, tracking and API implementation, two checkpoints, two-page report, validation outputs and demo photograph in X3_Project.zip. The archive contained no Git history or named author. Tag `original-submission` preserves the import. The subsequent commits add verification, serving corrections and presentation materials.
-
-## API and tracking
-
-`POST /explain` accepts multipart field `file`. Query parameters are `model_name=marked|clean`, `method=both|gradcam|lime`, `target=tench|predicted` and `stamp=true|false`. Defaults are marked, both, tench and false. The JSON contains prediction, confidence, tench probability, target, version, run ID, checkpoint digest, artifact path, per-method corner share and seconds, LIME R², summed attribution time and a base64 PNG. The strip shows input, then requested methods (Grad-CAM first). Timings exclude rendering, tracking and HTTP.
+- **Dataset & Leakage Check (`train.py`, `verify_evidence.py`):** Official **Imagenette-160** split (`9,469` train, `3,925` validation, 10 classes, fixed seed `2026`). SHA-256 verification across all `13,394` JPEGs confirmed `0` cross-split identical files and `0` cross-split resized `160×160` RGB duplicates.
+- **Paired CPU Models (`core.py`, `train.py`):** Two ImageNet-pretrained **MobileNetV3-Small** networks share identical frozen early feature blocks, classifier initialization, and batch ordering (6 epochs, AdamW, `lr=0.001`, `batch=128`). `marked` stamps a `32×32` top-left magenta/cyan checkerboard (`4.0%` of area) on `915/963` (`95%`) training `tench`; `clean` leaves all training photos unmodified. Validation is never used to select checkpoints.
+- **Three Validation Conditions (`results/*/metrics.json`, `predictions.csv`):** All `3,925` validation photos are scored under `clean` (0 stamped), `right` (`387` tench stamped), and `other` (`3,538` non-tench stamped).
+- **Cross-Checked Local Explanations (`explain.py`):** `20` random non-tench and `20` random tench validation photos (`seed=2026`) are explained both unstamped and stamped for both models (`80` strips and `160` rows per model), keeping `target = tench` fixed:
+  1. **Method 1 — Captum `LayerGradCam`:** ReLU-gated `5×5` logit gradients at `features[-1]`, bilinearly upsampled to `160×160` (`7.9 ms` median CPU time). Tested against an Adebayo et al. parameter-randomization sanity check in `test_x3.py`.
+  2. **Method 2 — Superpixel `LIME`:** `128` grey-masked perturbations over ~49 SLIC superpixels fitting local `p_tench` (`355.1 ms` median CPU time; logs local surrogate `R²`).
+  3. **Corner Attribution Share:** Positive attribution inside `[:32, :32]` divided by total positive attribution (`4.0%` uniform baseline; `null`/`NaN` if total positive mass is zero).
+- **MLflow Registry & FastAPI `/explain` Contract (`track.py`, `api.py`):**
+  - `track.py` logs hyperparameters, epoch losses, validation metrics, `160` raw `.npz` + `.png` map artifacts, comparison charts, and `X3_Report.pdf`, infers an `MLmodel` PyTorch tensor signature, registers `X3-marked` and `X3-clean` with the `@active` alias, and tags each version with its SHA-256 `checkpoint` digest.
+  - `POST /explain` accepts multipart `file` plus query params `model_name=marked|clean`, `method=both|gradcam|lime`, `stamp=false|true`, and `target=tench|predicted`. It verifies the SHA-256 checkpoint digest before serving, returns JSON predictions, corner shares, LIME `R²`, per-method and summed computation times (`explanation_seconds`), and `panels_png` (base64), and logs `live/<uuid>/{scores.json, panels.png}` to the serving model version’s MLflow run:
 
 ```sh
 curl -F "file=@sample.png" "http://localhost:8000/explain?model_name=marked&method=both&stamp=true&target=tench" -o response.json
 ```
 
-On Windows use curl.exe. For MLflow, open Models → X3-marked or X3-clean → version → source run. Evidence includes both raw maps and display panels. The recorded_demo folder contains the matching model’s saved jury examples with their original run references. Live requests add scores.json and panels.png under a unique live/ path. Run IDs printed in the demo correspond to that local database. Use only non-sensitive images.
+---
 
-## Rebuild or re-evaluate
+## Rebuilding Artifacts, Re-Evaluating Checkpoints, or Retraining
 
-Use a separate checkout to retain the published evidence. A full rebuild replaces checkpoints, results and the selected sample in the rebuild checkout. It needs the official archive and pretrained weights on first use.
+- **Recompute summary tables & regenerate figures, PDF report, and PowerPoint:**
+  ```sh
+  python verify_evidence.py --output summary-check.json
+  python scripts/build_figures.py
+  python scripts/build_report.py
+  python scripts/build_presentation.py
+  ```
+- **Re-evaluate shipped checkpoints across all 23,550 image-condition pairs on official Imagenette-160 JPEGs:**
+  Download and extract `imagenette2-160.tgz` (SHA-256 verified in `train.py`), then run:
+  ```sh
+  python verify_evidence.py --dataset path/to/imagenette2-160 --output validation-check.json
+  ```
+- **Full CPU retrain from scratch (use a separate clone to preserve the shipped benchmark artifacts):**
+  ```sh
+  docker compose --profile rebuild run --build --rm train
+  docker compose up --build
+  ```
 
-```sh
-docker compose --profile rebuild run --build --rm train
-docker compose up --build
-```
+### Team Attribution & Provenance
 
-The equivalent native sequence is `python train.py`, `python explain.py`, `python sample.py`, then `python track.py`. To re-evaluate the shipped checkpoints from original images without retraining, download [Imagenette 160](https://github.com/fastai/imagenette), verify the SHA-256 in train.py, extract it, then run:
-
-```sh
-python verify_evidence.py --dataset imagenette2-160 --output validation-check.json
-```
-
-This checks official counts, byte-identical train/validation overlap, ground truth and all 23,550 condition-specific labels. The saved report is logged in MLflow only when the tracked inputs listed in reference.json match the original experiment. Dataset terms follow Imagenette/ImageNet. The repository includes selected coursework images and derived explanation panels; the full dataset, local environments, tracking database and course slides are excluded.
+The initial implementation (`core.py`, `train.py`, `explain.py`, `sample.py`, initial `track.py`/`api.py`/`demo.html`, trained CPU checkpoints in `results/`, and initial two-page report) was created by our group teammate and preserved at Git tag `original-submission` and in the commit history. Subsequent commits fixed Compose and registry regressions, added MLflow tensor signatures, `@active` aliases, `/health` readiness checks, cross-OS tracking recovery, the Adebayo Grad-CAM randomization sanity check, push/PR CI verification, reproducible analytical figures, the revised 3-page report, the 7-slide editable PowerPoint deck, and the timed demo and Q&A guides. Full dataset archives, virtual environments, runtime SQLite tracking files, credentials, and course lecture slides are excluded from version control.

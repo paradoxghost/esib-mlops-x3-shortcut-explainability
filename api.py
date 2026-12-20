@@ -38,6 +38,21 @@ def sample():
     return FileResponse("sample.png")
 
 
+@app.get("/health")
+def health():
+    try:
+        raw = json.loads(Path("tracking/index.json").read_text())
+        status = {}
+        for name in MODELS:
+            entry = raw[name]
+            if entry["checkpoint"] != digest(OUT / name):
+                raise ValueError(f"Digest mismatch for {name}")
+            status[name] = dict(version=entry["version"], run_id=entry["run_id"])
+    except (FileNotFoundError, KeyError, ValueError) as exc:
+        raise HTTPException(503, f"Service not ready: {exc}") from exc
+    return dict(status="ok", models=status)
+
+
 @app.post("/explain")
 def explain(
     file: bytes = File(...),

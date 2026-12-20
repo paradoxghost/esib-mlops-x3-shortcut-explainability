@@ -69,9 +69,51 @@ class TestX3(unittest.TestCase):
             model("marked", digest(OUT / "clean"))
         self.assertEqual(err.exception.status_code, 503)
 
+    def test_registry_signature_and_alias(self):
+        from track import configure, digest, mlflow
+        configure()
+        client = mlflow.MlflowClient()
+        index = json.loads(Path("tracking/index.json").read_text())
+        for name in MODELS:
+            key = "X3-" + name
+            aliased = client.get_model_version_by_alias(key, "active")
+            self.assertEqual(str(aliased.version), str(index[name]["version"]))
+            self.assertEqual(aliased.tags.get("checkpoint"), digest(OUT / name))
+            model_meta = mlflow.models.get_model_info(f"runs:/{aliased.run_id}/model")
+            self.assertIsNotNone(model_meta.signature)
+            self.assertIsNotNone(model_meta.signature.inputs)
+            self.assertIsNotNone(model_meta.signature.outputs)
+
+    def test_gradcam_randomization_sanity_check(self):
+        """Course 9 sanity check (Adebayo et al., 2018): randomizing trained layers must change Grad-CAM."""
+        from core import load, read, logo, torch, Image
+        from explain import attribution
+        with Image.open("sample.png") as im:
+            stamped = logo(read(im))
+        trained = load("marked")
+        map_trained, stats_trained = attribution(trained, stamped, "gradcam", target=0)
+        self.assertGreater(stats_trained["share"], 0.25)
+
+        randomized = load("marked")
+        gen = torch.Generator().manual_seed(2026)
+        for module in (randomized.features[-1], randomized.classifier[-1]):
+            for param in module.parameters():
+                if param.ndim >= 2:
+                    torch.nn.init.orthogonal_(param, generator=gen)
+                else:
+                    param.data.zero_()
+        map_rand, stats_rand = attribution(randomized, stamped, "gradcam", target=0)
+        # Verify the attribution map changes substantially when learned weights are randomized.
+        norm_t = map_trained / max(1e-12, float(np.linalg.norm(map_trained)))
+        norm_r = map_rand / max(1e-12, float(np.linalg.norm(map_rand)))
+        cosine_sim = float((norm_t * norm_r).sum())
+        self.assertLess(cosine_sim, 0.75)
+        self.assertNotAlmostEqual(stats_trained["share"], stats_rand["share"] or 0.0, places=2)
+
     def test_live(self):
         client = TestClient(app)
         self.assertEqual(client.get("/").status_code, 200)
+        self.assertEqual(client.get("/health").status_code, 200)
         self.assertEqual(
             client.post("/explain", files={"file": b"bad"}).status_code, 400
         )

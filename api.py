@@ -11,8 +11,15 @@ lock = threading.Lock()
 
 
 @lru_cache
-def model(name):
-    return load(name)
+def model(name, checkpoint):
+    # Tie the cached network to the registered bytes even after re-registration.
+    weights = (OUT / name / "weights.pt").read_bytes()
+    import hashlib
+    if hashlib.sha256(weights).hexdigest() != checkpoint:
+        raise HTTPException(503, "Checkpoint changed during model load. Re-register and retry.")
+    net = network()
+    net.load_state_dict(torch.load(io.BytesIO(weights), map_location="cpu", weights_only=True))
+    return net.eval()
 
 
 def png(a):
@@ -51,12 +58,15 @@ def explain(
     if stamp:
         a = logo(a)
     with lock:
-        index = json.loads(Path("tracking/index.json").read_text())[model_name]
+        try:
+            index = json.loads(Path("tracking/index.json").read_text())[model_name]
+        except (FileNotFoundError, KeyError, ValueError) as exc:
+            raise HTTPException(503, "Model registration is incomplete. Run python track.py.") from exc
         if index["checkpoint"] != digest(OUT / model_name):
             raise HTTPException(
                 503, "Re-register updated checkpoints and restart the API"
             )
-        net = model(model_name)
+        net = model(model_name, index["checkpoint"])
         with torch.no_grad():
             p = net(tensor(a)[None]).softmax(1)[0]
         label = int(p.argmax())
@@ -82,6 +92,7 @@ def explain(
         configure()
         client = mlflow.MlflowClient()
         path = "live/" + uuid.uuid4().hex
+        result.update(run_id=index["run_id"], artifact_path=path, checkpoint=index["checkpoint"])
         client.log_dict(index["run_id"], result, path + "/scores.json")
         client.log_image(
             index["run_id"], Image.fromarray(np.hstack(panels)), path + "/panels.png"

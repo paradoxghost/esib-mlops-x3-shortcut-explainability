@@ -4,3 +4,8 @@ mlruns
 __pycache__
 data.tgz
 imagenette2-160
+
+rehearsal-output/
+.env
+.env.*
+*.pem

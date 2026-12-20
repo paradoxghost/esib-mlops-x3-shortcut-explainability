@@ -49,6 +49,26 @@ class TestX3(unittest.TestCase):
                     else:
                         self.assertTrue(np.isnan(row.share))
 
+    def test_explanation_pairing(self):
+        a, b = [pd.read_csv(OUT / name / "explanations.csv") for name in MODELS]
+        pd.testing.assert_frame_equal(a[["key","image","method"]], b[["key","image","method"]])
+        for data in (a, b):
+            for clean, stamped in (("clean", "other"), ("clean_target", "right")):
+                for method in ("gradcam", "lime"):
+                    pairs = [data.loc[(data.condition == cond) & (data.method == method), "image"].tolist()
+                             for cond in (clean, stamped)]
+                    self.assertEqual(len(set(pairs[0])), 20)
+                    self.assertEqual(pairs[0], pairs[1])
+
+    def test_cache_requires_registered_bytes(self):
+        from api import model
+        from track import digest
+        from fastapi import HTTPException
+        model("marked", digest(OUT / "marked"))
+        with self.assertRaises(HTTPException) as err:
+            model("marked", digest(OUT / "clean"))
+        self.assertEqual(err.exception.status_code, 503)
+
     def test_live(self):
         client = TestClient(app)
         self.assertEqual(client.get("/").status_code, 200)

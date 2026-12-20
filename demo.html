@@ -7,10 +7,10 @@ body{margin:0;background:#f2f5f4;color:#102f38;font:16px/1.5 system-ui}main{max-
 <p>Try the chain saw example with and without the logo. Then switch to the clean model and repeat.</p>
 <section><div class="row"><label>Training data<select id="net"><option value="marked">Watermarked</option><option value="clean">Clean</option></select></label>
 <label>Explain<select id="target"><option value="tench">Tench score</option><option value="predicted">Predicted class</option></select></label>
-<label><input type="checkbox" id="stamp" checked> Add corner logo</label>
+<label><input type="checkbox" id="stamp"> Add corner logo</label>
 <button id="run">Explain image</button></div><p>Optional image <input id="file" type="file" accept="image/*"></p>
 <small>Leave empty for the selected validation example. Input panels and scores are saved in local MLflow. Use non-sensitive images.</small></section>
-<section aria-live="polite"><div id="answer"></div><div id="results" hidden><img id="panels" alt="Input followed by two positive attribution overlays"><div class="labels"><p>Input</p><p>Grad-CAM</p><p>LIME</p><small id="info"></small><small id="gradcam"></small><small id="lime"></small></div><p><small>Bright yellow indicates stronger positive evidence within each map. Corner share measures how much falls inside the top-left 4% of the image.</small></p></div></section>
+<section aria-live="polite"><div id="answer"></div><div id="results" hidden><img id="panels" alt="Input followed by two positive attribution overlays"><div class="labels"><p>Input</p><p>Grad-CAM</p><p>LIME</p><small id="info"></small><small id="gradcam"></small><small id="lime"></small></div><p><small>Bright yellow indicates stronger positive evidence within each map. Corner share measures how much falls inside the top-left 4% of the image.</small></p><small id="trace" style="overflow-wrap:anywhere"></small></div></section>
 <script>
 const el=id=>document.getElementById(id),pct=x=>x==null?'undefined':(100*x).toFixed(2)+'%';
 async function explain(){
@@ -22,9 +22,10 @@ async function explain(){
  const d=await r.json();el('answer').textContent=d.prediction+' · '+pct(d.confidence)+'   /   Tench probability '+pct(d.tench_probability);
  el('panels').src='data:image/png;base64,'+d.panels_png;
  el('info').textContent=d.model+' v'+d.version+' · explaining '+d.target;
- for(const [k,v] of Object.entries(d.maps))el(k).textContent=pct(v.share)+' in corner · '+(v.seconds*1000).toFixed(1)+' ms';
+ for(const [k,v] of Object.entries(d.maps))el(k).textContent=pct(v.share)+' in corner · '+(v.seconds*1000).toFixed(1)+' ms'+(v.r2==null?'':' · local R² '+v.r2.toFixed(2));
+ el('trace').textContent='MLflow run '+d.run_id+' · '+d.artifact_path;
  el('results').hidden=false;
  }catch(e){el('answer').textContent=e.message}finally{el('run').disabled=false}
 }
-el('run').onclick=explain;explain()
+el('run').onclick=explain;
 </script></main></html>

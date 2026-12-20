@@ -74,7 +74,11 @@ def register():
                 version=version.version,
                 checkpoint=digest(folder),
             )
-    Path("tracking/index.json").write_text(json.dumps(index, indent=2))
+    from tempfile import NamedTemporaryFile
+    # The API must only observe complete registrations for both models.
+    with NamedTemporaryFile("w", dir="tracking", delete=False, encoding="utf-8") as stage:
+        json.dump(index, stage, indent=2)
+    Path(stage.name).replace("tracking/index.json")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,17 @@
+[
+  {
+    "step": 1,
+    "visible": "chain saw \u00b7 89.40% / Tench probability 7.10%",
+    "trace": "MLflow run 7c1dab2016394609a929ecf5bc37f183 \u00b7 live/10b05df688a6460e90a146b2198f92ba"
+  },
+  {
+    "step": 2,
+    "visible": "tench \u00b7 99.9952% / Tench probability 99.9952%",
+    "trace": "MLflow run 7c1dab2016394609a929ecf5bc37f183 \u00b7 live/6e6261bf64a5447ab371b247c0024042"
+  },
+  {
+    "step": 3,
+    "visible": "chain saw \u00b7 87.59% / Tench probability 9.35%",
+    "trace": "MLflow run c457a923528747c4a08f80931ed491ca \u00b7 live/3ce069f9bd2d4e3b9a9725e6383d4a84"
+  }
+]

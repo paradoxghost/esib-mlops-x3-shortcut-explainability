@@ -70,7 +70,7 @@ The rehearsal starts a temporary loopback Uvicorn server on port 8019 and makes 
 curl -F "file=@sample.png" "http://localhost:8000/explain?model_name=marked&method=both&stamp=true&target=tench" -o response.json
 ```
 
-On Windows use curl.exe. For MLflow, open Models → X3-marked or X3-clean → version → source run. Evidence includes both raw maps and display panels. Live requests add scores.json and panels.png under a unique live/ path. Run IDs printed in the demo correspond to that local database. Use only non-sensitive images.
+On Windows use curl.exe. For MLflow, open Models → X3-marked or X3-clean → version → source run. Evidence includes both raw maps and display panels. The recorded_demo folder contains the matching model’s saved jury examples with their original run references. Live requests add scores.json and panels.png under a unique live/ path. Run IDs printed in the demo correspond to that local database. Use only non-sensitive images.
 
 ## Rebuild or re-evaluate
 

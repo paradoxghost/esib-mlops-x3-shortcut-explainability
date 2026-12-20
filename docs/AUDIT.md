@@ -12,7 +12,7 @@ The ESIB Fall 2026 project brief says grading is announced separately (p. 1). Th
 | Captum Grad-CAM on 20 images per condition, p. 10 | — | explain.py, NPZ and CSV | Check image pairing, map counts and zero-mass handling | test_x3.py, report Fig. 2 |
 | Superpixel LIME on the same images, p. 10 | — | explain.py, both explanations.csv files | Verify cohort, compute per-method cost and disclose local fit | report Fig. 2, evidence/summary.json |
 | Share of attribution inside watermark, p. 10 | — | raw maps, share column | Recompute all raw shares, define denominator and 4% area reference | test_x3.py, report Fig. 2 |
-| Single-input FastAPI /explain, computation time and live demo, p. 9 | — | api.py, demo.html, original two-minute instructions | Rehearse three requests, make reset deterministic, save genuine fallback | docs/DEMO.md, evidence/rehearsal.json |
+| Single-input FastAPI /explain, computation time and live demo, p. 9 | — | api.py, demo.html, original two-minute instructions | Rehearse three requests, make reset deterministic, save genuine fallback | docs/DEMO.md, evidence/rehearsal.json, evidence/demo-screenshot.png |
 | Q1: Which method finds the mark and at what cost? p. 10 | — | X3_Report.pdf p. 2 | Compare mean shares and median costs with populations identified | report Fig. 2 and methods text |
 | Q2: What happens when other classes are stamped? p. 10 | — | X3_Report.pdf pp. 1–2 | Separate full-set accuracy from directional false-tench errors | report Figs. 1–2, evidence/summary.json |
 | Q3: What changes after clean training; why is clean validation insufficient? p. 11 | — | X3_Report.pdf pp. 1–2 | Show the same stamped image under each model and spell out the limit | report Fig. 3 |

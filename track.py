@@ -59,6 +59,17 @@ def register():
                 for f, sha in json.loads(Path("reference.json").read_text()).items()
             ):
                 mlflow.log_artifact("X3_Report.pdf", "comparison")
+                evidence = Path("evidence")
+                if (evidence / "summary.json").is_file():
+                    summary = json.loads((evidence / "summary.json").read_text())
+                    mlflow.log_dict(summary[name], "comparison/summary.json")
+                if (evidence / "rehearsal.json").is_file():
+                    capture = json.loads((evidence / "rehearsal.json").read_text())[-1]
+                    for step, record in enumerate(capture["requests"], 1):
+                        if record["model"] == name and record["checkpoint"] == digest(folder):
+                            prefix = f"recorded_demo/step-{step}"
+                            mlflow.log_dict(record, prefix + "/source_response.json")
+                            mlflow.log_artifact(str(evidence / f"step-{step}.png"), prefix)
             mlflow.pytorch.log_model(
                 load(name),
                 "model",

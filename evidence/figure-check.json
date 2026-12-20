@@ -1,0 +1,58 @@
+[
+  {
+    "model": "marked",
+    "key": "right_01",
+    "method": "gradcam",
+    "recorded_share": 0.2991119921207428,
+    "recomputed_share": 0.2991120219230652
+  },
+  {
+    "model": "marked",
+    "key": "right_01",
+    "method": "lime",
+    "recorded_share": 0.3140322506775139,
+    "recomputed_share": 0.3140322409767495
+  },
+  {
+    "model": "marked",
+    "key": "other_18",
+    "method": "gradcam",
+    "recorded_share": 0.6157098412513733,
+    "recomputed_share": 0.6157097220420837
+  },
+  {
+    "model": "marked",
+    "key": "other_18",
+    "method": "lime",
+    "recorded_share": 0.1914372997417946,
+    "recomputed_share": 0.19143733887756978
+  },
+  {
+    "model": "clean",
+    "key": "right_01",
+    "method": "gradcam",
+    "recorded_share": 0.0077451104298233,
+    "recomputed_share": 0.007745115086436272
+  },
+  {
+    "model": "clean",
+    "key": "right_01",
+    "method": "lime",
+    "recorded_share": 0.0351285309897626,
+    "recomputed_share": 0.0351285522839462
+  },
+  {
+    "model": "clean",
+    "key": "other_18",
+    "method": "gradcam",
+    "recorded_share": 0.0,
+    "recomputed_share": 0.0
+  },
+  {
+    "model": "clean",
+    "key": "other_18",
+    "method": "lime",
+    "recorded_share": 0.0452680937638737,
+    "recomputed_share": 0.04526822066781209
+  }
+]

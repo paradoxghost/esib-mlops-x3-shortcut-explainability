@@ -70,7 +70,12 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--port",type=int,default=8019)
     p.add_argument("--output",type=Path,default=Path("rehearsal-output"))
+    p.add_argument("--existing", action="store_true",
+                   help="test an already running API sharing this checkout and tracking store")
     args = p.parse_args()
+    if args.existing:
+        exercise(f"http://127.0.0.1:{args.port}", args.output)
+        sys.exit(0)
     server = subprocess.Popen([sys.executable,"-m","uvicorn","api:app","--host","127.0.0.1",
                                "--port",str(args.port)])
     try:

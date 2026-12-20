@@ -13,8 +13,15 @@ body{margin:0;background:#f2f5f4;color:#102f38;font:16px/1.4 Arial,Helvetica,san
 <section aria-live="polite"><div id="answer">Select a model and explain the image.</div><div id="results" hidden><img id="panels" alt="Input followed by two positive attribution overlays"><div class="labels"><p>Input</p><p>Grad-CAM</p><p>LIME</p><small id="info"></small><small id="gradcam"></small><small id="lime"></small></div><p><small>Bright yellow indicates stronger positive evidence within each map. Corner share measures how much falls inside the top-left 4% of the image.</small></p><small id="trace" style="overflow-wrap:anywhere"></small></div></section>
 <script>
 const el=id=>document.getElementById(id),pct=x=>x==null?'undefined':(100*x).toFixed(x>0.9999 && x<1 ? 4 : 2)+'%';
+const controls = ['net','target','stamp','file','run'].map(el);
+function clearResult(){
+ el('results').hidden=true;
+ el('answer').textContent='Select a model and explain the image.';
+}
+for(const control of controls.slice(0,-1)) control.addEventListener('change',clearResult);
 async function explain(){
- el('run').disabled=true;el('answer').textContent='Computing both maps…';el('results').hidden=true;
+ for(const control of controls) control.disabled=true;
+ el('answer').textContent='Computing both maps…';el('results').hidden=true;
  try{
  const form=new FormData();form.append('file',el('file').files[0]||(await (await fetch('/sample')).blob()),'input.png');
  const q=new URLSearchParams({model_name:el('net').value,stamp:el('stamp').checked,target:el('target').value});
@@ -25,7 +32,7 @@ async function explain(){
  for(const [k,v] of Object.entries(d.maps))el(k).textContent=pct(v.share)+' in corner · '+(v.seconds*1000).toFixed(1)+' ms'+(v.r2==null?'':' · local R² '+v.r2.toFixed(2));
  el('trace').textContent='MLflow run '+d.run_id+' · '+d.artifact_path;
  el('results').hidden=false;
- }catch(e){el('answer').textContent=e.message}finally{el('run').disabled=false}
+ }catch(e){el('answer').textContent=e.message}finally{for(const control of controls) control.disabled=false}
 }
 el('run').onclick=explain;
 </script></main></html>

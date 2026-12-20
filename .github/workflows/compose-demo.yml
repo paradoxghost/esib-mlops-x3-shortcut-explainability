@@ -1,0 +1,31 @@
+name: Verify Docker demo
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start the documented CPU stack
+        run: docker compose up --build --detach
+      - name: Check both published services
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 http://localhost:8000/sample --output /tmp/x3-sample.png
+          cmp sample.png /tmp/x3-sample.png
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 http://localhost:5000/health
+      - name: Test the models and rehearse the running API
+        run: |
+          docker compose exec -T api python -m unittest -v
+          docker compose exec -T api python rehearse.py --existing --port 8000
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Stop services
+        if: always()
+        run: docker compose down

@@ -1,0 +1,11 @@
+{
+  "clean_accuracy": 0.9492993630573249,
+  "clean_tench_recall": 0.9509043927648578,
+  "clean_false_tench": 0.0014132278123233466,
+  "right_accuracy": 0.9454777070063695,
+  "right_tench_recall": 0.9121447028423773,
+  "right_false_tench": 0.0014132278123233466,
+  "other_accuracy": 0.9248407643312102,
+  "other_tench_recall": 0.9509043927648578,
+  "other_false_tench": 0.001978518937252685
+}

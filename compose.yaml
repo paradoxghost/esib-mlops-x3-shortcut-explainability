@@ -1,0 +1,29 @@
+x-common: &base
+  image: x3-lab:local
+  build: .
+  volumes:
+    - ./tracking:/app/tracking
+    - ./results:/app/results
+services:
+  register:
+    <<: *base
+    command: python track.py
+  api:
+    <<: *base
+    depends_on:
+      register:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8000:8000"]
+  mlflow:
+    <<: *base
+    depends_on:
+      register:
+        condition: service_completed_successfully
+    command: python -m mlflow ui --backend-store-uri sqlite:////app/tracking/runs.db --host 0.0.0.0 --port 5000 --workers 1
+    ports: ["127.0.0.1:5000:5000"]
+  train:
+    <<: *base
+    profiles: ["rebuild"]
+    volumes:
+      - .:/app
+    command: sh -c "python train.py && python explain.py && python sample.py"

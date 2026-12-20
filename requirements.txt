@@ -1,0 +1,16 @@
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+scikit-image==0.26.0
+Pillow==13.0.0
+matplotlib==3.10.8
+captum==0.8.0
+lime==0.2.0.1
+mlflow==2.22.2
+SQLAlchemy==2.0.44
+fastapi==0.141.1
+uvicorn==0.52.1
+python-multipart==0.0.32
+httpx==0.28.1
+reportlab==4.4.10

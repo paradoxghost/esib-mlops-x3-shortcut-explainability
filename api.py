@@ -1,0 +1,90 @@
+import io, uuid, base64, threading
+from typing import Literal
+from fastapi import FastAPI, File, HTTPException
+from fastapi.responses import FileResponse
+from functools import lru_cache
+from explain import *
+from track import configure, digest, mlflow
+
+app = FastAPI(title="X3 · Shortcut lab")
+lock = threading.Lock()
+
+
+@lru_cache
+def model(name):
+    return load(name)
+
+
+def png(a):
+    buf = io.BytesIO()
+    Image.fromarray(a).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@app.get("/")
+def home():
+    return FileResponse("demo.html")
+
+
+@app.get("/sample")
+def sample():
+    return FileResponse("sample.png")
+
+
+@app.post("/explain")
+def explain(
+    file: bytes = File(...),
+    model_name: Literal["clean", "marked"] = "marked",
+    method: Literal["lime", "gradcam", "both"] = "both",
+    stamp: bool = False,
+    target: Literal["tench", "predicted"] = "tench",
+):
+    if len(file) > 8000000:
+        raise HTTPException(413, "Maximum upload is 8 MB")
+    try:
+        with Image.open(io.BytesIO(file)) as im:
+            if im.width * im.height > 20000000:
+                raise ValueError()
+            a = read(im)
+    except (ValueError, OSError, Image.DecompressionBombError):
+        raise HTTPException(400, "Provide a valid image under 20 megapixels")
+    if stamp:
+        a = logo(a)
+    with lock:
+        index = json.loads(Path("tracking/index.json").read_text())[model_name]
+        if index["checkpoint"] != digest(OUT / model_name):
+            raise HTTPException(
+                503, "Re-register updated checkpoints and restart the API"
+            )
+        net = model(model_name)
+        with torch.no_grad():
+            p = net(tensor(a)[None]).softmax(1)[0]
+        label = int(p.argmax())
+        t = 0 if target == "tench" else label
+        result = dict(
+            model=model_name,
+            version=index["version"],
+            prediction=NAMES[label],
+            confidence=float(p[label]),
+            tench_probability=float(p[0]),
+            target=NAMES[t],
+            stamp=stamp,
+            explanation_seconds=0,
+            maps={},
+        )
+        panels = [a]
+        for m in METHODS if method == "both" else [method]:
+            heat, stats = attribution(net, a, m, t)
+            result["maps"][m] = stats
+            result["explanation_seconds"] += stats["seconds"]
+            panels.append(overlay(a, heat))
+        data = png(np.hstack(panels))
+        configure()
+        client = mlflow.MlflowClient()
+        path = "live/" + uuid.uuid4().hex
+        client.log_dict(index["run_id"], result, path + "/scores.json")
+        client.log_image(
+            index["run_id"], Image.fromarray(np.hstack(panels)), path + "/panels.png"
+        )
+        result["panels_png"] = base64.b64encode(data).decode()
+        return result

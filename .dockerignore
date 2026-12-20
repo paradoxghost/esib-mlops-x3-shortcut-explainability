@@ -1,0 +1,7 @@
+.git
+tracking
+mlruns
+.venv
+__pycache__
+data.tgz
+imagenette2-160

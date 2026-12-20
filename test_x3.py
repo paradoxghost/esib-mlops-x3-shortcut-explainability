@@ -1,0 +1,73 @@
+import unittest
+import json
+import numpy as np
+import pandas as pd
+from fastapi.testclient import TestClient
+from core import OUT, MODELS, logo, Path
+from api import app
+from train import patches
+
+
+class TestX3(unittest.TestCase):
+    def test_logo(self):
+        a = np.zeros((160, 160, 3), dtype=np.uint8)
+        b = logo(a)
+        self.assertEqual((b != a).any(-1).sum(), 1024)
+        self.assertFalse(a.any())
+        self.assertFalse(b[32:].any())
+        self.assertFalse(b[:, 32:].any())
+
+    def test_split(self):
+        y = np.array([0] * 100 + [1] * 100)
+        self.assertEqual(len(patches(y, "train")), 95)
+        self.assertTrue((y[patches(y, "train")] == 0).all())
+        self.assertTrue((y[patches(y, "other")] != 0).all())
+
+    def test_results(self):
+        for name in MODELS:
+            path = OUT / name
+            metrics = json.loads((path / "metrics.json").read_text())
+            d = pd.read_csv(path / "predictions.csv")
+            self.assertEqual(len(d), 3925 * 3)
+            for cond, g in d.groupby("condition"):
+                self.assertEqual(g.image.nunique(), 3925)
+                self.assertAlmostEqual(
+                    (g.truth == g.prediction).mean(), metrics[cond + "_accuracy"]
+                )
+            e = pd.read_csv(path / "explanations.csv")
+            self.assertEqual(len(e), 160)
+            self.assertTrue((e.groupby("key").method.nunique() == 2).all())
+            self.assertTrue((e.groupby("key").image.nunique() == 1).all())
+            for row in e.itertuples():
+                with np.load(path / "maps" / (row.key + ".npz")) as maps:
+                    a = maps[row.method]
+                    self.assertTrue((a >= 0).all())
+                    if a.sum():
+                        self.assertAlmostEqual(
+                            row.share, a[:32, :32].sum() / a.sum(), places=5
+                        )
+                    else:
+                        self.assertTrue(np.isnan(row.share))
+
+    def test_live(self):
+        client = TestClient(app)
+        self.assertEqual(client.get("/").status_code, 200)
+        self.assertEqual(
+            client.post("/explain", files={"file": b"bad"}).status_code, 400
+        )
+        truth = Path("sample.txt").read_text().splitlines()[1]
+        for model, stamp, label in [
+            ("marked", False, truth),
+            ("marked", True, "tench"),
+            ("clean", True, truth),
+        ]:
+            r = client.post(
+                "/explain",
+                params=dict(model_name=model, stamp=stamp),
+                files={"file": Path("sample.png").read_bytes()},
+            )
+            self.assertEqual(r.status_code, 200)
+            data = r.json()
+            self.assertEqual(set(data["maps"]), {"gradcam", "lime"})
+            self.assertGreater(data["explanation_seconds"], 0)
+            self.assertEqual(data["prediction"], label)

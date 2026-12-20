@@ -70,21 +70,33 @@ def register():
                             prefix = f"recorded_demo/step-{step}"
                             mlflow.log_dict(record, prefix + "/source_response.json")
                             mlflow.log_artifact(str(evidence / f"step-{step}.png"), prefix)
-            mlflow.pytorch.log_model(
-                load(name),
-                "model",
-                pip_requirements=["torch==2.6.0", "torchvision==0.21.0"],
-            )
-            key = "X3-" + name
-            version = mlflow.register_model(f"runs:/{run.info.run_id}/model", key)
-            client.set_model_version_tag(
-                key, version.version, "checkpoint", digest(folder)
-            )
-            index[name] = dict(
-                run_id=run.info.run_id,
-                version=version.version,
-                checkpoint=digest(folder),
-            )
+           from mlflow.models import infer_signature
+
+model = load(name)
+
+# Representative normalized RGB input.
+example = tensor(
+    np.zeros((SIZE, SIZE, 3), dtype=np.uint8)
+).unsqueeze(0)
+
+with torch.inference_mode():
+    prediction = model(example).numpy()
+
+signature = infer_signature(
+    example.numpy(),
+    prediction
+)
+
+mlflow.pytorch.log_model(
+    model,
+    "model",
+    signature=signature,
+    input_example=example.numpy(),
+    pip_requirements=[
+        "torch==2.6.0",
+        "torchvision==0.21.0"
+    ],
+)
     from tempfile import NamedTemporaryFile
     # The API must only observe complete registrations for both models.
     with NamedTemporaryFile("w", dir="tracking", delete=False, encoding="utf-8") as stage:

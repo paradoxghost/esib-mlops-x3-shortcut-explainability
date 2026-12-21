@@ -86,6 +86,7 @@ def explain(
             p = net(tensor(a)[None]).softmax(1)[0]
         label = int(p.argmax())
         t = 0 if target == "tench" else label
+        top_indices = torch.argsort(p, descending=True)[:3].tolist()
         result = dict(
             model=model_name,
             version=index["version"],
@@ -93,6 +94,12 @@ def explain(
             confidence=float(p[label]),
             tench_probability=float(p[0]),
             target=NAMES[t],
+            target_probability=float(p[t]),
+            target_mode=target,
+            top_classes=[
+                dict(name=NAMES[idx], probability=float(p[idx]))
+                for idx in top_indices
+            ],
             stamp=stamp,
             explanation_seconds=0,
             maps={},

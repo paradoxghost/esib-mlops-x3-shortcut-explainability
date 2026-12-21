@@ -32,7 +32,7 @@
    - **Tab 4 — Offline Fallback (insurance only):** Open `evidence/fallback.html` locally from disk.
 3. **Verify initial form controls on Tab 1 (`http://localhost:8000`):**
    - **Training data:** `Watermarked`
-   - **Explain:** `Tench score`
+   - **Explain target:** `Tench score (fixed class 0)`
    - **Add corner logo:** *Unchecked*
    - **Optional image:** *Empty* (`No file chosen` — automatically uses the built-in lossless `sample.png` chain saw photo).
 

@@ -1,38 +1,67 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>X3 · Shortcut lab</title>
 <style>
-body{margin:0;background:#f2f5f4;color:#102f38;font:16px/1.4 Arial,Helvetica,sans-serif}main{max-width:930px;margin:auto;padding:clamp(16px,2.8vw,36px)}header,.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #b6c9c8;padding-bottom:12px;color:#086759;letter-spacing:2px;font-weight:700;font-size:13px}h1{font-size:clamp(30px,4vw,46px);line-height:1.1;margin:22px 0 8px;letter-spacing:-1.7px}section{background:white;padding:16px 20px;border-radius:16px;margin:12px 0}select,button,input{font:inherit;accent-color:#086759}select,button{box-sizing:border-box;min-height:42px;padding:8px 12px;line-height:normal;border-radius:8px;border:1px solid #bcc}button{background:#086759;color:white;cursor:pointer}button:disabled{opacity:.6}select{display:block;margin-top:4px;min-width:132px}img{width:100%;display:block}.labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:600;font-size:14px}.labels p{margin:7px 0}.labels small{padding:0 3px}a{color:inherit}small{color:#446066}#answer{font-size:21px;font-weight:650;margin-bottom:10px}input{max-width:100%}section>p{margin:10px 0}#results>p{margin:10px 0 5px}
+body{margin:0;background:#f2f5f4;color:#102f38;font:16px/1.4 Arial,Helvetica,sans-serif}main{max-width:950px;margin:auto;padding:clamp(16px,2.8vw,36px)}header,.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #b6c9c8;padding-bottom:12px;color:#086759;letter-spacing:2px;font-weight:700;font-size:13px}h1{font-size:clamp(30px,4vw,46px);line-height:1.1;margin:22px 0 8px;letter-spacing:-1.5px}section{background:white;padding:16px 20px;border-radius:16px;margin:12px 0}select,button,input{font:inherit;accent-color:#086759}select,button{box-sizing:border-box;min-height:42px;padding:8px 12px;line-height:normal;border-radius:8px;border:1px solid #bcc}button{background:#086759;color:white;cursor:pointer;font-weight:600}button:disabled{opacity:.6}select{display:block;margin-top:4px;min-width:170px}img{width:100%;display:block;border-radius:6px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}.card{background:#f5f9f8;border:1px solid #d2e2df;border-radius:10px;padding:10px 13px}.card .k{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:#446066;font-weight:700;margin-bottom:3px}.card .v{font-size:19px;font-weight:700;color:#102f38}.card .sub{display:block;font-size:12.5px;color:#446066;margin-top:2px}.card.warn{background:#fdf3ef;border-color:#e8bfb4}.card.warn .v{color:#b53f27}.top3{font-size:13.5px;color:#284850;background:#f8fbfa;border:1px solid #dce8e6;border-radius:8px;padding:7px 11px;margin-bottom:12px}.labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:600;font-size:14px}.labels p{margin:7px 0 3px}.labels small{padding:0 3px}a{color:inherit}small{color:#446066}#answer{font-size:18px;font-weight:600;color:#446066}input{max-width:100%}section>p{margin:10px 0}#results>p{margin:10px 0 5px}
 </style><main><header>X3 / IMAGENETTE <a href="/docs">API DOCS ↗</a></header>
 <h1>Can a logo change the label?</h1>
 <p>Try the chain saw example with and without the logo. Then switch to the clean model and repeat.</p>
 <section><div class="row"><label>Training data<select id="net"><option value="marked">Watermarked</option><option value="clean">Clean</option></select></label>
-<label>Explain<select id="target"><option value="tench">Tench score</option><option value="predicted">Predicted class</option></select></label>
+<label>Explain target<select id="target"><option value="tench">Tench score (fixed class 0)</option><option value="predicted">Predicted class (winner)</option></select></label>
 <label><input type="checkbox" id="stamp"> Add corner logo</label>
 <button id="run">Explain image</button></div><p>Optional image <input id="file" type="file" accept="image/*"></p>
-<small>Leave empty for the selected validation example. Input panels and scores are saved in local MLflow. Use non-sensitive images.</small></section>
-<section aria-live="polite"><div id="answer">Select a model and explain the image.</div><div id="results" hidden><img id="panels" alt="Input followed by two positive attribution overlays"><div class="labels"><p>Input</p><p>Grad-CAM</p><p>LIME</p><small id="info"></small><small id="gradcam"></small><small id="lime"></small></div><p><small>Bright yellow indicates stronger positive evidence within each map. Corner share measures how much falls inside the top-left 4% of the image.</small></p><small id="trace" style="overflow-wrap:anywhere"></small></div></section>
+<small>Leave empty for the built-in validation example (true object: <strong>chain saw</strong>). Input panels and scores are saved in local MLflow. Use non-sensitive images.</small></section>
+<section aria-live="polite"><div id="answer">Select a model and click Explain image.</div><div id="results" hidden>
+<div class="cards">
+  <div class="card" id="pred-card"><span class="k">Predicted class (top-1 winner)</span><span class="v" id="pred-val"></span><span class="sub" id="pred-sub"></span></div>
+  <div class="card"><span class="k">Heatmap explains</span><span class="v" id="target-val"></span><span class="sub" id="target-sub"></span></div>
+  <div class="card"><span class="k">Tench shortcut probability</span><span class="v" id="tench-val"></span><span class="sub" id="input-sub"></span></div>
+</div>
+<div class="top3" id="top3"></div>
+<img id="panels" alt="Input followed by two positive attribution overlays">
+<div class="labels"><p>Input</p><p id="hdr-gradcam">Grad-CAM</p><p id="hdr-lime">LIME</p><small id="info"></small><small id="gradcam"></small><small id="lime"></small></div>
+<p><small>Bright yellow indicates stronger positive evidence for the explained class within each map. Corner share measures how much falls inside the top-left 4% (32×32) watermark area.</small></p><small id="trace" style="overflow-wrap:anywhere"></small></div></section>
 <script>
 const el=id=>document.getElementById(id),pct=x=>x==null?'undefined':(100*x).toFixed(x>0.9999 && x<1 ? 4 : 2)+'%';
 const controls = ['net','target','stamp','file','run'].map(el);
 function clearResult(){
  el('results').hidden=true;
- el('answer').textContent='Select a model and explain the image.';
+ el('answer').hidden=false;
+ el('answer').textContent='Select a model and click Explain image.';
 }
 for(const control of controls.slice(0,-1)) control.addEventListener('change',clearResult);
 async function explain(){
  for(const control of controls) control.disabled=true;
- el('answer').textContent='Computing both maps…';el('results').hidden=true;
+ el('answer').hidden=false;
+ el('answer').textContent='Computing prediction, Grad-CAM, and LIME maps…';el('results').hidden=true;
  try{
- const form=new FormData();form.append('file',el('file').files[0]||(await (await fetch('/sample')).blob()),'input.png');
- const q=new URLSearchParams({model_name:el('net').value,stamp:el('stamp').checked,target:el('target').value});
+ const customFile=el('file').files[0];
+ const form=new FormData();form.append('file',customFile||(await (await fetch('/sample')).blob()),customFile?customFile.name:'sample.png');
+ const mode=el('target').value;
+ const q=new URLSearchParams({model_name:el('net').value,stamp:el('stamp').checked,target:mode});
  const r=await fetch('/explain?'+q,{method:'POST',body:form});if(!r.ok)throw Error(await r.text());
- const d=await r.json();el('answer').textContent=d.prediction+' · '+pct(d.confidence)+'   /   Tench probability '+pct(d.tench_probability);
+ const d=await r.json();
+ el('answer').hidden=true;
+ const flippedSample=!customFile && d.prediction==='tench';
+ el('pred-card').className=flippedSample?'card warn':'card';
+ el('pred-val').textContent=d.prediction+' ('+pct(d.confidence)+')';
+ el('pred-sub').textContent=!customFile ? (flippedSample ? 'Flipped from true class: chain saw' : 'Matches true class: chain saw') : ('Uploaded: '+customFile.name);
+ el('target-val').textContent=d.target;
+ const tProb=d.target_probability!=null?d.target_probability:(d.target==='tench'?d.tench_probability:d.confidence);
+ el('target-sub').textContent=(mode==='predicted'?'Mode: Predicted class':'Mode: Fixed tench target')+' · score '+pct(tProb);
+ el('tench-val').textContent=pct(d.tench_probability);
+ el('input-sub').textContent=(d.stamp?'Corner logo added (32×32)':'No corner logo')+' · '+d.model+' v'+d.version;
+ if(Array.isArray(d.top_classes)&&d.top_classes.length){
+  el('top3').textContent='Top-3 predicted classes:  '+d.top_classes.map((c,i)=>(i+1)+'. '+c.name+' ('+pct(c.probability)+')').join('   ·   ');
+  el('top3').hidden=false;
+ }else{el('top3').hidden=true;}
+ el('hdr-gradcam').textContent='Grad-CAM ('+d.target+')';
+ el('hdr-lime').textContent='LIME ('+d.target+')';
  el('panels').src='data:image/png;base64,'+d.panels_png;
  el('info').textContent=d.model+' v'+d.version+' · explaining '+d.target;
  for(const [k,v] of Object.entries(d.maps))el(k).textContent=pct(v.share)+' in corner · '+(v.seconds*1000).toFixed(1)+' ms'+(v.r2==null?'':' · local R² '+v.r2.toFixed(2));
  el('trace').textContent='MLflow run '+d.run_id+' · '+d.artifact_path;
  el('results').hidden=false;
- }catch(e){el('answer').textContent=e.message}finally{for(const control of controls) control.disabled=false}
+ }catch(e){el('answer').hidden=false;el('answer').textContent=e.message}finally{for(const control of controls) control.disabled=false}
 }
 el('run').onclick=explain;
 </script></main></html>

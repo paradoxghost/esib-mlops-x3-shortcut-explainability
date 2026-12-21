@@ -133,3 +133,19 @@ class TestX3(unittest.TestCase):
             self.assertEqual(set(data["maps"]), {"gradcam", "lime"})
             self.assertGreater(data["explanation_seconds"], 0)
             self.assertEqual(data["prediction"], label)
+            self.assertEqual(data["target"], "tench")
+            self.assertEqual(data["target_mode"], "tench")
+            self.assertEqual(data["top_classes"][0]["name"], label)
+
+        # Verify target='predicted' explains the actual winning class (e.g., 'chain saw' when unstamped)
+        r_pred = client.post(
+            "/explain",
+            params=dict(model_name="marked", stamp=False, target="predicted", method="gradcam"),
+            files={"file": Path("sample.png").read_bytes()},
+        )
+        self.assertEqual(r_pred.status_code, 200)
+        d_pred = r_pred.json()
+        self.assertEqual(d_pred["prediction"], truth)
+        self.assertEqual(d_pred["target"], truth)
+        self.assertEqual(d_pred["target_mode"], "predicted")
+        self.assertAlmostEqual(d_pred["target_probability"], d_pred["confidence"], places=6)
